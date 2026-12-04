@@ -1,23 +1,41 @@
 import os
 import math
+import shutil
 import sqlite3
+import tempfile
 import uuid
 from datetime import datetime
 from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, flash, session, abort
+from flask import Flask, render_template, request, redirect, url_for, flash, session, abort, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from ai_engine import analyze_complaint, text_similarity
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-DB_PATH = os.path.join(BASE_DIR, "instance", "civiccare.db")
-UPLOAD_DIR = os.path.join(BASE_DIR, "static", "uploads")
+IS_VERCEL = os.environ.get("VERCEL") == "1"
+if IS_VERCEL:
+    # Vercel functions are read-only; /tmp storage is temporary across cold starts.
+    RUNTIME_DIR = os.environ.get("CIVICCARE_RUNTIME_DIR", os.path.join(tempfile.gettempdir(), "civiccare"))
+    DB_PATH = os.path.join(RUNTIME_DIR, "civiccare.db")
+    UPLOAD_DIR = os.path.join(RUNTIME_DIR, "uploads")
+else:
+    RUNTIME_DIR = os.path.join(BASE_DIR, "instance")
+    DB_PATH = os.path.join(RUNTIME_DIR, "civiccare.db")
+    UPLOAD_DIR = os.path.join(BASE_DIR, "static", "uploads")
+
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
-os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+os.makedirs(RUNTIME_DIR, exist_ok=True)
+if IS_VERCEL:
+    packaged_db = os.path.join(BASE_DIR, "instance", "civiccare.db")
+    if os.path.isfile(packaged_db) and not os.path.exists(DB_PATH):
+        shutil.copy2(packaged_db, DB_PATH)
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "change-this-demo-secret-before-deployment")
+secret_key = os.environ.get("SECRET_KEY")
+if IS_VERCEL and not secret_key:
+    raise RuntimeError("Set SECRET_KEY in the Vercel project environment before deployment.")
+app.secret_key = secret_key or "change-this-demo-secret-before-deployment"
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 app.config["GOOGLE_MAPS_API_KEY"] = os.environ.get("GOOGLE_MAPS_API_KEY", "")
 
@@ -119,6 +137,11 @@ def role_required(*roles):
 
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+@app.route("/uploads/<path:filename>")
+def uploaded_file(filename):
+    return send_from_directory(UPLOAD_DIR, filename)
 
 
 def current_user():
