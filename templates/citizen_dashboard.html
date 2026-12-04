@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}My complaints | CivicCare AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">CITIZEN SPACE</div><h1>Your complaints</h1><p class="muted">Follow every report from submission to resolution.</p></div><a class="btn primary" href="{{ url_for('new_complaint') }}">＋ New complaint</a></div>
+<div class="stat-grid"><div class="stat-card"><small>Total reports</small><b>{{ stats.total }}</b></div><div class="stat-card"><small>Pending</small><b>{{ stats.pending }}</b></div><div class="stat-card"><small>In progress</small><b>{{ stats.progress }}</b></div><div class="stat-card"><small>Resolved</small><b>{{ stats.resolved }}</b></div></div>
+<section class="panel"><div class="panel-head"><h2>Recent reports</h2><span class="muted">{{ complaints|length }} total</span></div>
+{% if complaints %}<div class="table-wrap"><table><thead><tr><th>Complaint / Tracking ID</th><th>Category</th><th>Priority</th><th>Status</th><th>Assigned worker</th></tr></thead><tbody>
+{% for c in complaints %}<tr><td><b>{{ c.complaint_code }} · {{ c.title }}</b><small>{{ c.location }} · {{ c.created_at }}</small><small><a class="small-link" href="{{ url_for('track_complaint', complaint_code=c.complaint_code) }}">View progress timeline</a></small>{% if c.duplicate_of %}<small class="warning-text">Possible duplicate of complaint #{{ c.duplicate_of }}</small>{% endif %}</td><td>{{ c.category }}</td><td><span class="pill {{ c.priority|lower }}">{{ c.priority }}</span></td><td><span class="pill status">{{ c.status }}</span></td><td>{{ c.worker_name or "Not assigned" }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty"><div>☼</div><h3>No complaints yet</h3><p>When you report an issue, it will appear here.</p><a class="btn primary" href="{{ url_for('new_complaint') }}">Submit your first report</a></div>{% endif %}
+</section>
+{% endblock %}

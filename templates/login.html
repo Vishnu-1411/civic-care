@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Log in | CivicCare AI{% endblock %}
+{% block content %}<section class="auth-wrap"><div class="auth-card">
+<div class="eyebrow">WELCOME BACK</div><h1>Log in to CivicCare</h1><p class="muted">Access your civic issue dashboard.</p>
+<form method="post"><label>Email address</label><input type="email" name="email" required placeholder="you@example.com">
+<label>Password</label><input type="password" name="password" required placeholder="Enter password">
+<button class="btn primary full">Log in →</button></form>
+<p class="auth-foot">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+<div class="demo-box"><b>Demo accounts</b><small>Citizen: citizen@demo.com / citizen123</small><small>Admin: admin@demo.com / admin123</small><small>Worker: worker@demo.com / worker123</small></div>
+</div></section>{% endblock %}

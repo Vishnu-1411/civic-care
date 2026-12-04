@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% block title %}Report an issue | CivicCare AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">HELP IMPROVE YOUR AREA</div><h1>Report a public issue</h1><p class="muted">Pin the exact location so the right team can find the problem.</p></div></div>
+<div class="form-layout"><section class="panel form-panel"><form method="post" enctype="multipart/form-data" id="complaintForm">
+<label>Short title</label><input name="title" required maxlength="100" placeholder="Example: Large pothole near school">
+<label>Describe the issue</label><textarea name="description" required rows="5" placeholder="What happened? How serious is it? Is anyone at risk?"></textarea>
+<label>Location / nearest landmark</label><input name="location" required placeholder="Example: Near bus stop, Gandhipuram">
+<label>Pin the exact issue location on Google Maps</label>
+<p class="map-help">Click anywhere on the map to place or move the red pin. You can also use your current location.</p>
+<div class="map-actions"><button type="button" class="btn secondary small" id="locateMe">◎ Use my current location</button><span id="pinStatus" class="muted">No map pin selected yet</span></div>
+<div id="complaintMap" class="map-box"></div>
+<input type="hidden" name="latitude" id="latitude" required>
+<input type="hidden" name="longitude" id="longitude" required>
+<label>Upload a photo <span class="muted">(optional, max 5 MB)</span></label><input type="file" name="photo" accept=".png,.jpg,.jpeg,.webp">
+<div class="ai-preview"><b>✦ AI complaint intelligence is enabled</b><span>AI analyses the complaint and compares its text and pinned coordinates with all existing reports to flag possible duplicates. An administrator verifies every match.</span></div>
+<button class="btn primary">Submit complaint →</button><a class="text-link" href="{{ url_for('dashboard') }}">Cancel</a>
+</form></section><aside class="tip-card"><div class="feature-icon">✦</div><h3>Tips for a useful report</h3><ul><li>Use a short, clear title.</li><li>Mention the nearest landmark.</li><li>Pin the actual issue, not your home.</li><li>Describe any safety risk.</li><li>Upload a photo if safe to do so.</li></ul><p class="muted">Your coordinates are stored with this complaint and shown to authorised CivicCare staff.</p></aside></div>
+{% if google_maps_api_key %}
+<script>
+let complaintMap, complaintMarker;
+function setComplaintPin(lat, lng) {
+  const point = {lat: Number(lat), lng: Number(lng)};
+  document.getElementById('latitude').value = point.lat;
+  document.getElementById('longitude').value = point.lng;
+  document.getElementById('pinStatus').textContent = `Pinned: ${point.lat.toFixed(6)}, ${point.lng.toFixed(6)}`;
+  if (complaintMarker) complaintMarker.setPosition(point);
+  else complaintMarker = new google.maps.Marker({map: complaintMap, position: point, draggable: true, title: 'Reported issue location'});
+  complaintMarker.setDraggable(true);
+  complaintMarker.addListener('dragend', e => setComplaintPin(e.latLng.lat(), e.latLng.lng()));
+  complaintMap.panTo(point);
+}
+function initComplaintMap() {
+  complaintMap = new google.maps.Map(document.getElementById('complaintMap'), {
+    center: {lat: 20.5937, lng: 78.9629}, zoom: 5, mapTypeControl: true, streetViewControl: false
+  });
+  complaintMap.addListener('click', e => setComplaintPin(e.latLng.lat(), e.latLng.lng()));
+  document.getElementById('locateMe').addEventListener('click', () => {
+    if (!navigator.geolocation) { alert('Location is not supported by this browser.'); return; }
+    navigator.geolocation.getCurrentPosition(pos => {
+      const {latitude, longitude} = pos.coords;
+      complaintMap.setZoom(17); setComplaintPin(latitude, longitude);
+    }, () => alert('Could not get your location. Allow location permission or click the map manually.'), {enableHighAccuracy:true, timeout:10000});
+  });
+}
+document.getElementById('complaintForm').addEventListener('submit', e => {
+  if (!document.getElementById('latitude').value || !document.getElementById('longitude').value) {
+    e.preventDefault(); alert('Please click the map and place a pin at the issue location.');
+  }
+});
+window.initComplaintMap = initComplaintMap;
+</script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&callback=initComplaintMap"></script>
+{% else %}
+<div class="flash error">Google Maps is not configured yet. Add your Google Maps API key to the GOOGLE_MAPS_API_KEY environment variable, then restart CivicCare.</div>
+{% endif %}
+{% endblock %}

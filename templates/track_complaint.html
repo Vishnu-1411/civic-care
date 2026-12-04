@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}{{ complaint.complaint_code }} | CivicCare AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">COMPLAINT TRACKING</div><h1>{{ complaint.complaint_code }}</h1><p class="muted">{{ complaint.title }}</p></div><span class="pill status">{{ complaint.status }}</span></div>
+<div class="track-grid"><section class="panel"><div class="panel-head"><h2>Progress timeline</h2><span class="muted">{{ complaint.created_at }}</span></div>
+<div class="timeline">{% for update in updates %}<article class="timeline-item"><div class="timeline-dot"></div><div><b>{{ update.status }}</b><p>{{ update.note }}</p><small>{{ update.created_at }} · {{ update.updated_by }}</small></div></article>{% endfor %}</div></section>
+<aside class="panel"><h2>Complaint details</h2><p><b>Category:</b> {{ complaint.category }}</p><p><b>Priority:</b> <span class="pill {{ complaint.priority|lower }}">{{ complaint.priority }}</span></p><p><b>Location:</b> {{ complaint.location }}</p><p><b>Assigned worker:</b> {{ complaint.worker_name or 'Not assigned yet' }}</p>{% if complaint.duplicate_of %}<p class="warning-text"><b>AI duplicate review:</b> Possible related report {{ complaint.duplicate_reason or '' }}</p>{% endif %}
+{% if complaint.latitude is not none and google_maps_api_key %}<div id="trackMap" class="map-box small-map"></div><script>function initTrackMap(){const p={lat:{{ complaint.latitude }},lng:{{ complaint.longitude }}};const m=new google.maps.Map(document.getElementById('trackMap'),{center:p,zoom:16,streetViewControl:false});new google.maps.Marker({map:m,position:p,title:'Reported issue'});}window.initTrackMap=initTrackMap;</script><script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&callback=initTrackMap"></script>{% endif %}</aside></div>
+<a class="btn secondary" href="{{ url_for('track_form') }}">Track another complaint</a>
+{% endblock %}

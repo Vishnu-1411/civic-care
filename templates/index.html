@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}CivicCare AI | Smarter civic services{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">SMARTER CITIES START WITH LISTENING</div>
+    <h1>Report a problem.<br><span>Track the solution.</span></h1>
+    <p class="lead">A simple, transparent platform that connects citizens, administrators and field workers to resolve public issues faster.</p>
+    <div class="hero-actions"><a class="btn primary" href="{{ url_for('register') }}">Report an issue <span>→</span></a><a class="btn secondary" href="{{ url_for('login') }}">Explore demo</a></div>
+    <div class="trust-line">✦ AI-assisted categorisation &nbsp; · &nbsp; Location-based reporting &nbsp; · &nbsp; Status tracking</div>
+  </div>
+  <div class="hero-visual">
+    <div class="visual-top"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><small>civiccare / overview</small></div>
+    <div class="visual-title">Community issue overview</div>
+    <div class="mini-stats"><div><small>Open reports</small><b>24</b></div><div><small>Resolved</small><b>86%</b></div></div>
+    <div class="issue-row"><span class="issue-icon orange">⌁</span><div><b>Road damage</b><small>Gandhipuram · High priority</small></div><em>Review</em></div>
+    <div class="issue-row"><span class="issue-icon blue">◉</span><div><b>Water leakage</b><small>RS Puram · In progress</small></div><em class="green-text">Assigned</em></div>
+    <div class="issue-row"><span class="issue-icon green-bg">♻</span><div><b>Waste collection</b><small>Peelamedu · Resolved</small></div><em class="green-text">Done</em></div>
+    <div class="ai-note">✦ AI assistance <span>Issue category and urgency suggestions</span></div>
+  </div>
+</section>
+<section class="features">
+  <div class="section-heading"><div class="eyebrow">ONE PLATFORM, THREE ROLES</div><h2>From report to resolution</h2></div>
+  <div class="feature-grid">
+    <article class="feature-card"><div class="feature-icon">♧</div><h3>For citizens</h3><p>Submit a photo, describe an issue and track progress with a complaint ID.</p></article>
+    <article class="feature-card"><div class="feature-icon">▦</div><h3>For administrators</h3><p>Review reports, check AI suggestions and assign work to the right team.</p></article>
+    <article class="feature-card"><div class="feature-icon">✓</div><h3>For field workers</h3><p>See assigned work, update status and record the resolution.</p></article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Admin dashboard | CivicCare AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">CONTROL CENTRE</div><h1>Admin dashboard</h1><p class="muted">Review, prioritise and route community reports.</p></div><span class="role-tag">ADMIN VIEW</span></div>
+<div class="stat-grid"><div class="stat-card"><small>Total reports</small><b>{{ counts.total or 0 }}</b></div><div class="stat-card"><small>Pending</small><b>{{ counts.pending or 0 }}</b></div><div class="stat-card"><small>In progress</small><b>{{ counts.progress or 0 }}</b></div><div class="stat-card"><small>Resolved</small><b>{{ counts.resolved or 0 }}</b></div></div>
+<section class="panel"><div class="panel-head"><h2>Live complaint map</h2><span class="muted">All reports with saved coordinates</span></div>
+{% if google_maps_api_key %}<div id="adminMap" class="map-box admin-map"></div>
+<script>
+const civicReports = {{ map_complaints|tojson }};
+function initAdminMap(){
+  const fallback={lat:20.5937,lng:78.9629};
+  const first=civicReports.find(x=>x.lat!==null&&x.lng!==null);
+  const map=new google.maps.Map(document.getElementById('adminMap'),{center:first?{lat:first.lat,lng:first.lng}:fallback,zoom:first?12:5,streetViewControl:false});
+  const info=new google.maps.InfoWindow();
+  civicReports.forEach(c=>{
+    if(c.lat===null||c.lng===null)return;
+    const marker=new google.maps.Marker({map,position:{lat:c.lat,lng:c.lng},title:c.code});
+    marker.addListener('click',()=>{info.setContent(`<strong>${c.code}</strong><br>${c.title}<br>${c.category} · ${c.priority}<br>Status: ${c.status}${c.duplicate_of?' · Possible duplicate':''}`);info.open(map,marker);});
+  });
+}
+window.initAdminMap=initAdminMap;
+</script><script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&callback=initAdminMap"></script>
+{% else %}<div class="flash error">Google Maps API key not configured. Set GOOGLE_MAPS_API_KEY to display complaint pins.</div>{% endif %}</section>
+<section class="panel"><div class="panel-head"><h2>Complaint queue</h2><span class="muted">High priority is listed first</span></div>
+{% if complaints %}<div class="table-wrap"><table><thead><tr><th>Report</th><th>AI assessment</th><th>Citizen</th><th>Manage</th></tr></thead><tbody>
+{% for c in complaints %}<tr><td><b>{{ c.complaint_code }} · {{ c.title }}</b><small>{{ c.location }} · {{ c.created_at }}</small><small>{{ c.description }}</small>{% if c.latitude is not none %}<small>Map pin: {{ "%.5f"|format(c.latitude) }}, {{ "%.5f"|format(c.longitude) }}</small>{% endif %}{% if c.photo %}<a class="small-link" target="_blank" href="{{ url_for('static',filename='uploads/'+c.photo) }}">View photo</a>{% endif %}{% if c.duplicate_of %}<small class="warning-text">⚠ AI possible duplicate of complaint #{{ c.duplicate_of }} · {{ c.duplicate_reason }} (score {{ (c.duplicate_score * 100)|round|int }}%)</small>{% endif %}</td>
+<td>{{ c.category }}<br><span class="pill {{ c.priority|lower }}">{{ c.priority }}</span><small>{{ c.ai_reason }}</small></td><td>{{ c.citizen_name }}</td>
+<td><form class="inline-form" method="post" action="{{ url_for('admin_update',cid=c.id) }}"><label>Assign worker</label><select name="worker"><option value="">Unassigned</option>{% for w in workers %}<option value="{{ w.id }}" {% if c.assigned_to==w.id %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select><label>Status</label><select name="status">{% for s in ['Pending','In Progress','Resolved'] %}<option {% if c.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button class="btn small primary">Save</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty"><h3>No reports received</h3><p>New citizen reports will appear here.</p></div>{% endif %}
+</section>{% endblock %}

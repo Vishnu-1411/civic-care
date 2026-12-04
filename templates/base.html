@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CivicCare AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('home') }}"><span class="brand-icon">C</span> CivicCare <b>AI</b></a>
+  <nav>
+    {% if current_user %}
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('track_form') }}">Track complaint</a>
+      {% if current_user.role == 'citizen' %}<a href="{{ url_for('new_complaint') }}">Report issue</a>{% endif %}
+      <span class="user-chip">{{ current_user.name }} · {{ current_user.role|title }}</span>
+      <a class="nav-button" href="{{ url_for('logout') }}">Log out</a>
+    {% else %}
+      <a href="{{ url_for('track_form') }}">Track complaint</a><a href="{{ url_for('login') }}">Log in</a><a class="nav-button" href="{{ url_for('register') }}">Get started</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for category,message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer> CivicCare AI · Making public issue reporting transparent and trackable </footer>
+</body></html>
