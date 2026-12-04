@@ -1,29 +1,53 @@
-{% extends "base.html" %}{% block title %}CivicCare AI | Smarter civic services{% endblock %}
+{% extends "base.html" %}
+{% block title %}CivicCare | The pulse of your neighbourhood{% endblock %}
 {% block content %}
-<section class="hero">
+<section class="hero civic-hero">
   <div class="hero-copy">
-    <div class="eyebrow">SMARTER CITIES START WITH LISTENING</div>
-    <h1>Report a problem.<br><span>Track the solution.</span></h1>
-    <p class="lead">A simple, transparent platform that connects citizens, administrators and field workers to resolve public issues faster.</p>
-    <div class="hero-actions"><a class="btn primary" href="{{ url_for('register') }}">Report an issue <span>→</span></a><a class="btn secondary" href="{{ url_for('login') }}">Explore demo</a></div>
-    <div class="trust-line">✦ AI-assisted categorisation &nbsp; · &nbsp; Location-based reporting &nbsp; · &nbsp; Status tracking</div>
+    <div class="eyebrow">CIVIC PULSE &nbsp; / &nbsp; YOUR NEIGHBOURHOOD, IN FOCUS</div>
+    <h1>Small reports.<br><span>Stronger neighbourhoods.</span></h1>
+    <p class="lead">A clearer way to speak up about the places we share. Report a local issue, follow its progress and help your community move forward.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="{{ url_for('register') }}">Report an issue <span aria-hidden="true">→</span></a>
+      <a class="btn secondary" href="{{ url_for('track_form') }}">Track a report</a>
+    </div>
+    <div class="trust-line"><span>Easy to report</span><i aria-hidden="true"></i><span>Clear status updates</span><i aria-hidden="true"></i><span>Built for local action</span></div>
   </div>
-  <div class="hero-visual">
-    <div class="visual-top"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><small>civiccare / overview</small></div>
-    <div class="visual-title">Community issue overview</div>
-    <div class="mini-stats"><div><small>Open reports</small><b>24</b></div><div><small>Resolved</small><b>86%</b></div></div>
-    <div class="issue-row"><span class="issue-icon orange">⌁</span><div><b>Road damage</b><small>Gandhipuram · High priority</small></div><em>Review</em></div>
-    <div class="issue-row"><span class="issue-icon blue">◉</span><div><b>Water leakage</b><small>RS Puram · In progress</small></div><em class="green-text">Assigned</em></div>
-    <div class="issue-row"><span class="issue-icon green-bg">♻</span><div><b>Waste collection</b><small>Peelamedu · Resolved</small></div><em class="green-text">Done</em></div>
-    <div class="ai-note">✦ AI assistance <span>Issue category and urgency suggestions</span></div>
+
+  <div class="pulse-feature">
+    <img src="https://images.unsplash.com/photo-1635176061729-35ca541a03a1?auto=format&amp;fit=crop&amp;w=1800&amp;q=85" alt="Tree-lined city street with a landscaped public walkway" fetchpriority="high">
+    <div class="pulse-image-shade"></div>
+    <div class="pulse-photo-label"><span class="pulse-live-dot" aria-hidden="true"></span> A CITY THAT LISTENS</div>
+    <div class="pulse-photo-caption"><small>THE CIVIC PULSE</small><h2>Better streets begin with being heard.</h2><p>Notice something that needs attention? Let your neighbourhood know.</p></div>
+    <div class="pulse-photo-credit">Photo by <a href="https://unsplash.com/photos/a-city-street-lined-with-trees-and-bushes-xwD-8Mi5Awk" target="_blank" rel="noopener noreferrer">sq lim / Unsplash</a></div>
   </div>
 </section>
-<section class="features">
-  <div class="section-heading"><div class="eyebrow">ONE PLATFORM, THREE ROLES</div><h2>From report to resolution</h2></div>
-  <div class="feature-grid">
-    <article class="feature-card"><div class="feature-icon">♧</div><h3>For citizens</h3><p>Submit a photo, describe an issue and track progress with a complaint ID.</p></article>
-    <article class="feature-card"><div class="feature-icon">▦</div><h3>For administrators</h3><p>Review reports, check AI suggestions and assign work to the right team.</p></article>
-    <article class="feature-card"><div class="feature-icon">✓</div><h3>For field workers</h3><p>See assigned work, update status and record the resolution.</p></article>
+
+<section class="pulse-gallery" aria-labelledby="pulse-gallery-title">
+  <div class="pulse-gallery-heading">
+    <div><div class="eyebrow">THE PLACES WE SHARE</div><h2 id="pulse-gallery-title">A better neighbourhood is a team effort.</h2></div>
+    <p>From cleaner streets to safer public spaces, every local improvement starts when someone speaks up.</p>
   </div>
+  <div class="pulse-gallery-grid">
+    <article class="pulse-card pulse-card-wide">
+      <img src="https://images.unsplash.com/photo-1769947059302-34e70e86ad95?auto=format&amp;fit=crop&amp;w=1200&amp;q=82" alt="A neighbourhood street being cleaned by local workers" loading="lazy">
+      <div class="pulse-card-overlay"><span>01 &nbsp; CLEANER STREETS</span><h3>Care for the everyday places.</h3></div>
+      <div class="pulse-card-credit">Photo by <a href="https://unsplash.com/photos/coconuts-scattered-on-street-with-people-cleaning-KI3fiognuPg" target="_blank" rel="noopener noreferrer">Tomás Robertson / Unsplash</a></div>
+    </article>
+    <article class="pulse-card">
+      <img src="https://images.unsplash.com/photo-1624305043544-df6d1bf81ee2?auto=format&amp;fit=crop&amp;w=1000&amp;q=82" alt="People walking along a green, tree-lined city sidewalk" loading="lazy">
+      <div class="pulse-card-overlay"><span>02 &nbsp; GREENER ROUTES</span><h3>Make room for a better walk.</h3></div>
+      <div class="pulse-card-credit">Photo by <a href="https://unsplash.com/photos/people-walking-on-sidewalk-near-green-trees-and-building-during-daytime-1i1jgcXkK-4" target="_blank" rel="noopener noreferrer">Tom Cochereau / Unsplash</a></div>
+    </article>
+  </div>
+</section>
+
+<section class="features pulse-features">
+  <div class="section-heading"><div class="eyebrow">ONE SIMPLE JOURNEY</div><h2>From noticing to neighbourhood action</h2><p>One shared place for citizens, administrators and field teams to keep work moving.</p></div>
+  <div class="feature-grid">
+    <article class="feature-card"><div class="feature-icon" aria-hidden="true">01</div><h3>Speak up</h3><p>Share an issue, add a photo and mark the location so the right team can find it.</p></article>
+    <article class="feature-card"><div class="feature-icon" aria-hidden="true">02</div><h3>Get a clear update</h3><p>Use your complaint ID to see where your report is in the process.</p></article>
+    <article class="feature-card"><div class="feature-icon" aria-hidden="true">03</div><h3>See the work through</h3><p>Teams can review, assign and record progress in one place.</p></article>
+  </div>
+  <div class="pulse-bottom-cta"><div><span class="eyebrow">YOUR CITY. YOUR VOICE.</span><h2>Help make local issues visible.</h2></div><a class="btn primary" href="{{ url_for('register') }}">Get started <span aria-hidden="true">→</span></a></div>
 </section>
 {% endblock %}
