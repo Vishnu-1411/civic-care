@@ -19,10 +19,25 @@ function initAdminMap(){
 }
 window.initAdminMap=initAdminMap;
 </script><script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&callback=initAdminMap"></script>
-{% else %}<div class="flash error">Google Maps API key not configured. Set GOOGLE_MAPS_API_KEY to display complaint pins.</div>{% endif %}</section>
+{% else %}<div id="adminMap" class="map-box admin-map"></div><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const civicReports = {{ map_complaints|tojson }};
+const fallback={lat:20.5937,lng:78.9629};
+const first=civicReports.find(x=>x.lat!==null&&x.lng!==null);
+const map=L.map('adminMap').setView(first?[first.lat,first.lng]:[fallback.lat,fallback.lng],first?12:5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
+civicReports.forEach(c=>{
+  if(c.lat===null||c.lng===null)return;
+  const marker=L.marker([c.lat,c.lng]).addTo(map);
+  const popup=document.createElement('div');
+  const title=document.createElement('strong'); title.textContent=c.code; popup.append(title,document.createElement('br'));
+  popup.append(document.createTextNode(c.title + ' · ' + c.category + ' · ' + c.priority + ' · ' + c.status));
+  marker.bindPopup(popup);
+});
+</script>{% endif %}</section>
 <section class="panel"><div class="panel-head"><h2>Complaint queue</h2><span class="muted">High priority is listed first</span></div>
 {% if complaints %}<div class="table-wrap"><table><thead><tr><th>Report</th><th>AI assessment</th><th>Citizen</th><th>Manage</th></tr></thead><tbody>
-{% for c in complaints %}<tr><td><b>{{ c.complaint_code }} · {{ c.title }}</b><small>{{ c.location }} · {{ c.created_at }}</small><small>{{ c.description }}</small>{% if c.latitude is not none %}<small>Map pin: {{ "%.5f"|format(c.latitude) }}, {{ "%.5f"|format(c.longitude) }}</small>{% endif %}{% if c.photo %}<a class="small-link" target="_blank" href="{{ url_for('static',filename='uploads/'+c.photo) }}">View photo</a>{% endif %}{% if c.duplicate_of %}<small class="warning-text">⚠ AI possible duplicate of complaint #{{ c.duplicate_of }} · {{ c.duplicate_reason }} (score {{ (c.duplicate_score * 100)|round|int }}%)</small>{% endif %}</td>
+{% for c in complaints %}<tr><td><b>{{ c.complaint_code }} · {{ c.title }}</b><small>{{ c.location }} · {{ c.created_at }}</small><small>{{ c.description }}</small>{% if c.latitude is not none %}<small>Map pin: {{ "%.5f"|format(c.latitude) }}, {{ "%.5f"|format(c.longitude) }}</small>{% endif %}{% if c.photo %}<a class="small-link" target="_blank" href="{{ url_for('uploaded_file',filename=c.photo) }}">View photo</a>{% endif %}{% if c.duplicate_of %}<small class="warning-text">⚠ AI possible duplicate of complaint #{{ c.duplicate_of }} · {{ c.duplicate_reason }} (score {{ (c.duplicate_score * 100)|round|int }}%)</small>{% endif %}</td>
 <td>{{ c.category }}<br><span class="pill {{ c.priority|lower }}">{{ c.priority }}</span><small>{{ c.ai_reason }}</small></td><td>{{ c.citizen_name }}</td>
 <td><form class="inline-form" method="post" action="{{ url_for('admin_update',cid=c.id) }}"><label>Assign worker</label><select name="worker"><option value="">Unassigned</option>{% for w in workers %}<option value="{{ w.id }}" {% if c.assigned_to==w.id %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select><label>Status</label><select name="status">{% for s in ['Pending','In Progress','Resolved'] %}<option {% if c.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button class="btn small primary">Save</button></form></td></tr>{% endfor %}
 </tbody></table></div>{% else %}<div class="empty"><h3>No reports received</h3><p>New citizen reports will appear here.</p></div>{% endif %}
