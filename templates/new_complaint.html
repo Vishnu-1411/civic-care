@@ -51,6 +51,37 @@ window.initComplaintMap = initComplaintMap;
 </script>
 <script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&callback=initComplaintMap"></script>
 {% else %}
-<div class="flash error">Google Maps is not configured yet. Add your Google Maps API key to the GOOGLE_MAPS_API_KEY environment variable, then restart CivicCare.</div>
+<p class="map-help">Map data © OpenStreetMap contributors. Click to place the pin, drag it to adjust, or use your current location.</p>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let complaintMap, complaintMarker;
+function setComplaintPin(lat, lng) {
+  const point = [Number(lat), Number(lng)];
+  document.getElementById('latitude').value = point[0];
+  document.getElementById('longitude').value = point[1];
+  document.getElementById('pinStatus').textContent = 'Pinned: ' + point[0].toFixed(6) + ', ' + point[1].toFixed(6);
+  if (complaintMarker) complaintMarker.setLatLng(point);
+  else complaintMarker = L.marker(point, {draggable:true}).addTo(complaintMap);
+  complaintMarker.on('dragend', e => setComplaintPin(e.target.getLatLng().lat, e.target.getLatLng().lng));
+  complaintMap.panTo(point);
+}
+complaintMap = L.map('complaintMap').setView([20.5937, 78.9629], 5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+}).addTo(complaintMap);
+complaintMap.on('click', e => setComplaintPin(e.latlng.lat, e.latlng.lng));
+document.getElementById('locateMe').addEventListener('click', () => {
+  if (!navigator.geolocation) { alert('Location is not supported by this browser.'); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    complaintMap.setZoom(17); setComplaintPin(pos.coords.latitude, pos.coords.longitude);
+  }, () => alert('Could not get your location. Allow location permission or click the map manually.'), {enableHighAccuracy:true, timeout:10000});
+});
+document.getElementById('complaintForm').addEventListener('submit', e => {
+  if (!document.getElementById('latitude').value || !document.getElementById('longitude').value) {
+    e.preventDefault(); alert('Please click the map and place a pin at the issue location.');
+  }
+});
+</script>
 {% endif %}
 {% endblock %}
